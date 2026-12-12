@@ -50,8 +50,6 @@ class DevTenantContextActivationTest {
             "spring.datasource.driver-class-name=org.h2.Driver",
             "spring.datasource.username=sa",
             "spring.datasource.password=",
-            "spring.jpa.hibernate.ddl-auto=none",
-            "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
             "app.security.jwt.issuer=https://issuer.example/realms/app",
             "app.security.jwt.jwk-set-uri=https://issuer.example/protocol/openid-connect/certs",
             "app.security.jwt.audience=image-text-analyzer",

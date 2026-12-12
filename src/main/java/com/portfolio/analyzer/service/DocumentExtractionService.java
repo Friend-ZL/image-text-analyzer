@@ -71,28 +71,53 @@ public class DocumentExtractionService {
         this.imageProcessingService = imageProcessingService;
     }
     
+    public record PreparedFile(byte[] bytes, String fileName, String mimeType, long fileSize) {}
+
     /**
-     * 提取文档内容（按页）
-     * 
-     * @param file 上传的文件
-     * @return 文档页面列表
-     * @throws IOException IO异常
+     * 在 HTTP 请求线程中提前校验文件类型、大小并读取字节，避免异步线程访问已销毁的临时文件。
      */
-    public List<DocumentPage> extractPages(MultipartFile file) throws IOException {
+    public PreparedFile validateAndDetect(MultipartFile file) throws IOException {
         validateFile(file);
-        
         byte[] fileBytes = file.getBytes();
         String mimeType = FileTypeDetector.detectMimeType(fileBytes, file.getOriginalFilename());
-        
-        logger.info("Extracting pages from file: name={}, size={}, mimeType={}", 
+
+        logger.info("Validated file: name={}, size={}, mimeType={}",
                 file.getOriginalFilename(), file.getSize(), mimeType);
-        
+
         if (!SUPPORTED_TYPES.contains(mimeType)) {
             throw new InvalidFileTypeException(
                 "不支持的文件类型: " + mimeType + "。支持的类型: " + String.join(", ", SUPPORTED_TYPES)
             );
         }
-        
+
+        return new PreparedFile(fileBytes, file.getOriginalFilename(), mimeType, file.getSize());
+    }
+
+    /**
+     * 提取文档内容（按页）
+     *
+     * @param file 上传的文件
+     * @return 文档页面列表
+     * @throws IOException IO异常
+     */
+    public List<DocumentPage> extractPages(MultipartFile file) throws IOException {
+        PreparedFile prepared = validateAndDetect(file);
+        return extractPages(prepared.bytes(), prepared.fileName(), prepared.mimeType());
+    }
+
+    /**
+     * 从已校验的字节数组按页提取文档内容（供同步与异步入库共用）。
+     */
+    public List<DocumentPage> extractPages(byte[] fileBytes, String originalFilename, String mimeType) throws IOException {
+        logger.info("Extracting pages from file: name={}, size={}, mimeType={}",
+                originalFilename, fileBytes.length, mimeType);
+
+        if (!SUPPORTED_TYPES.contains(mimeType)) {
+            throw new InvalidFileTypeException(
+                "不支持的文件类型: " + mimeType + "。支持的类型: " + String.join(", ", SUPPORTED_TYPES)
+            );
+        }
+
         if (FileTypeDetector.isText(mimeType)) {
             return extractTextPages(fileBytes);
         } else if (FileTypeDetector.isPdf(mimeType)) {

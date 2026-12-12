@@ -60,8 +60,6 @@ class RerankDisabledIT {
         registry.add("spring.datasource.username", () -> AbstractPgVectorIT.APP_RW_USER);
         registry.add("spring.datasource.password", () -> AbstractPgVectorIT.APP_RW_PASSWORD);
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
-        registry.add("spring.jpa.properties.hibernate.dialect",
-                () -> "org.hibernate.dialect.PostgreSQLDialect");
         registry.add("spring.flyway.enabled", () -> "true");
         registry.add("spring.flyway.url", postgres::getJdbcUrl);
         registry.add("spring.flyway.user", postgres::getUsername);
@@ -89,24 +87,30 @@ class RerankDisabledIT {
             EmbeddingModel embeddingModel = mock(EmbeddingModel.class);
             assertThat(ragConfig.getEmbeddingDimensions()).isEqualTo(1024);
             assertThat(ragConfig.getRerank().isEnabled()).isFalse();
-            when(embeddingModel.embed(anyString())).thenAnswer(invocation -> {
-                String text = invocation.getArgument(0);
-                float[] embedding = new float[1024];
-                java.util.Arrays.fill(embedding, 1.0f);
-                int hash = text == null ? 0 : text.hashCode();
-                embedding[Math.floorMod(hash, 1024)] += 0.05f;
-                double norm = 0.0;
-                for (float value : embedding) {
-                    norm += (double) value * value;
-                }
-                norm = Math.sqrt(norm);
-                for (int i = 0; i < embedding.length; i++) {
-                    embedding[i] /= (float) norm;
-                }
-                return embedding;
+            when(embeddingModel.embed(anyString())).thenAnswer(invocation ->
+                    stubVector(invocation.getArgument(0)));
+            when(embeddingModel.embed(org.mockito.ArgumentMatchers.anyList())).thenAnswer(invocation -> {
+                List<String> texts = invocation.getArgument(0);
+                return texts.stream().map(TestConfig::stubVector).toList();
             });
             when(embeddingModel.dimensions()).thenReturn(1024);
             return embeddingModel;
+        }
+
+        private static float[] stubVector(String text) {
+            float[] embedding = new float[1024];
+            java.util.Arrays.fill(embedding, 1.0f);
+            int hash = text == null ? 0 : text.hashCode();
+            embedding[Math.floorMod(hash, 1024)] += 0.05f;
+            double norm = 0.0;
+            for (float value : embedding) {
+                norm += (double) value * value;
+            }
+            norm = Math.sqrt(norm);
+            for (int i = 0; i < embedding.length; i++) {
+                embedding[i] /= (float) norm;
+            }
+            return embedding;
         }
 
         @Bean
@@ -120,6 +124,8 @@ class RerankDisabledIT {
         public MultimodalAIClient stubMultimodalAIClient() {
             MultimodalAIClient client = mock(MultimodalAIClient.class);
             when(client.chat(anyString())).thenReturn("stub answer 【数据块1】");
+            when(client.streamChat(anyString()))
+                    .thenReturn(reactor.core.publisher.Flux.just("stub ", "answer ", "【数据块1】"));
             when(client.getTextModelName()).thenReturn("qwen-plus");
             when(client.getModelName()).thenReturn("qwen-vl-max");
             return client;

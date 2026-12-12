@@ -24,6 +24,9 @@ class TenantSqlGuardTest {
         assertTrue(TenantGuardingDataSource.referencesTenantTable("UPDATE\n document SET owner_user_id = ?"));
         assertTrue(TenantGuardingDataSource.referencesTenantTable("DELETE FROM chunk WHERE doc_id = ?"));
         assertTrue(TenantGuardingDataSource.referencesTenantTable("SELECT * FROM \"chunk\""));
+        assertTrue(TenantGuardingDataSource.referencesTenantTable("SELECT * FROM ingestion_job WHERE job_id = ?"));
+        assertTrue(TenantGuardingDataSource.referencesTenantTable("INSERT INTO conversation (tenant_id) VALUES (?)"));
+        assertTrue(TenantGuardingDataSource.referencesTenantTable("SELECT * FROM conversation_message WHERE conversation_id = ?"));
         assertFalse(TenantGuardingDataSource.referencesTenantTable(
                 "SELECT conname FROM pg_constraint WHERE conrelid IN ('chunk'::regclass, 'document'::regclass)"));
         assertFalse(TenantGuardingDataSource.referencesTenantTable(

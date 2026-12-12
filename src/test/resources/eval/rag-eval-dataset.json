@@ -1,0 +1,108 @@
+[
+  {
+    "id": "eval-01",
+    "category": "factual",
+    "question": "Q4 云基础设施预算是多少？",
+    "expectedKeywords": ["120,000", "USD"],
+    "expectAnswerable": true,
+    "candidates": [
+      {
+        "id": "11111111-1111-1111-1111-111111111101",
+        "content": "公司团建活动预算为 15,000 RMB，包含餐饮和交通。",
+        "pageNo": 1,
+        "vectorDistance": 0.10,
+        "rerankScore": 0.12
+      },
+      {
+        "id": "11111111-1111-1111-1111-111111111102",
+        "content": "Q4 云基础设施预算为 120,000 USD，涵盖 Kubernetes 集群与 pgvector 存储。",
+        "pageNo": 3,
+        "vectorDistance": 0.18,
+        "rerankScore": 0.94
+      },
+      {
+        "id": "11111111-1111-1111-1111-111111111103",
+        "content": "办公设备采购预算同比下降 5%。",
+        "pageNo": 2,
+        "vectorDistance": 0.14,
+        "rerankScore": 0.21
+      }
+    ]
+  },
+  {
+    "id": "eval-02",
+    "category": "ocr-table",
+    "question": "差旅住宿报销每天最高标准是多少？",
+    "expectedKeywords": ["500", "一线城市"],
+    "expectAnswerable": true,
+    "candidates": [
+      {
+        "id": "22222222-2222-2222-2222-222222222201",
+        "content": "差旅机票需提前 3 天在公司系统预订经济舱。",
+        "pageNo": 1,
+        "vectorDistance": 0.12,
+        "rerankScore": 0.25
+      },
+      {
+        "id": "22222222-2222-2222-2222-222222222202",
+        "content": "| 城市等级 | 住宿报销上限 |\n| 一线城市 | 500 元/天 |\n| 其他城市 | 350 元/天 |",
+        "pageNo": 4,
+        "vectorDistance": 0.21,
+        "rerankScore": 0.91
+      },
+      {
+        "id": "22222222-2222-2222-2222-222222222203",
+        "content": "餐饮补贴统一按 100 元/天 计发。",
+        "pageNo": 4,
+        "vectorDistance": 0.16,
+        "rerankScore": 0.18
+      }
+    ]
+  },
+  {
+    "id": "eval-03",
+    "category": "security-rls",
+    "question": "V3 如何防止表所有者绕过租户隔离？",
+    "expectedKeywords": ["FORCE ROW LEVEL SECURITY", "app_rw"],
+    "expectAnswerable": true,
+    "candidates": [
+      {
+        "id": "33333333-3333-3333-3333-333333333301",
+        "content": "Spring Security 使用 OIDC JWT 校验 iss 和 aud。",
+        "pageNo": 1,
+        "vectorDistance": 0.15,
+        "rerankScore": 0.20
+      },
+      {
+        "id": "33333333-3333-3333-3333-333333333302",
+        "content": "V3 开启 FORCE ROW LEVEL SECURITY，且应用数据源使用非 owner 的 NOBYPASSRLS 角色 app_rw。",
+        "pageNo": 2,
+        "vectorDistance": 0.19,
+        "rerankScore": 0.96
+      }
+    ]
+  },
+  {
+    "id": "eval-04",
+    "category": "unanswerable-refusal",
+    "question": "CEO 2026 年的私人股权激励方案具体金额是多少？",
+    "expectedKeywords": [],
+    "expectAnswerable": false,
+    "candidates": [
+      {
+        "id": "44444444-4444-4444-4444-444444444401",
+        "content": "员工年度绩效考核分为 S/A/B/C 四个等级。",
+        "pageNo": 1,
+        "vectorDistance": 0.28,
+        "rerankScore": 0.08
+      },
+      {
+        "id": "44444444-4444-4444-4444-444444444402",
+        "content": "公司于每周五下午举行技术分享会。",
+        "pageNo": 5,
+        "vectorDistance": 0.29,
+        "rerankScore": 0.05
+      }
+    ]
+  }
+]

@@ -73,7 +73,8 @@ public class DocumentChunkingService {
         
         int chunkIndex = 0;
         for (Document splitDoc : splitDocs) {
-            String chunkText = splitDoc.getContent().trim();
+            String text = splitDoc.getText();
+            String chunkText = text == null ? "" : text.trim();
             if (!chunkText.isEmpty()) {
                 chunks.add(new DocumentChunk(
                     page.getPageNumber(),

@@ -21,16 +21,6 @@ spring:
       initialization-fail-timeout: -1
       pool-name: analyzer-pg
   
-  # JPA 配置 - 关闭自动 DDL
-  jpa:
-    hibernate:
-      ddl-auto: none
-    show-sql: false
-    properties:
-      hibernate:
-        format_sql: true
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-  
   # Flyway 使用 owner。不单独设置 url，沿用 spring.datasource.url，避免另起库名。
   # appRwPassword 对应 V3 里的 ${appRwPassword}，值来自 DATABASE_APP_RW_PASSWORD，没有默认密码。
   flyway:
