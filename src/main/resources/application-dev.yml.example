@@ -22,9 +22,6 @@ spring:
     user: ${DATABASE_FLYWAY_USERNAME:analyzer}
     password: ${DATABASE_FLYWAY_PASSWORD:}
 
-  jpa:
-    show-sql: true
-
 # dev/local 不校验 JWT，身份来自请求头（DevTenantContext）。
 
 logging:

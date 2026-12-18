@@ -78,7 +78,7 @@ class DocumentIngestionServiceTest {
         
         when(extractionService.extractPages(any())).thenReturn(List.of(page));
         when(chunkingService.chunkPages(anyList())).thenReturn(List.of(chunk));
-        when(embeddingModel.embed(anyString())).thenReturn(embedding);
+        when(embeddingModel.embed(anyList())).thenReturn(List.of(embedding));
         
         // Lenient stub for jdbcTemplate.update (varargs)
         lenient().when(jdbcTemplate.update(anyString(), (Object[]) any())).thenReturn(1);
@@ -131,7 +131,7 @@ class DocumentIngestionServiceTest {
         
         when(extractionService.extractPages(any())).thenReturn(pages);
         when(chunkingService.chunkPages(anyList())).thenReturn(chunks);
-        when(embeddingModel.embed(anyString())).thenReturn(embedding);
+        when(embeddingModel.embed(anyList())).thenReturn(List.of(embedding, embedding));
         lenient().when(jdbcTemplate.update(anyString(), (Object[]) any())).thenReturn(1);
         when(vectorStore.upsertChunks(any(TenantPrincipal.class), anyList())).thenReturn(2);
         

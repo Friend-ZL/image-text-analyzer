@@ -95,8 +95,6 @@ class DevProfileGuardTest {
                         "--spring.datasource.driver-class-name=org.h2.Driver",
                         "--spring.datasource.username=sa",
                         "--spring.datasource.password=",
-                        "--spring.jpa.hibernate.ddl-auto=none",
-                        "--spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
                         "--spring.ai.openai.api-key=test-key",
                         "--spring.ai.openai.base-url=http://127.0.0.1:9",
                         "--app.security.jwt.jwk-set-uri=https://issuer.example/jwks",

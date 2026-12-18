@@ -7,7 +7,7 @@ import com.portfolio.analyzer.util.LogSanitizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.model.Media;
+import org.springframework.ai.content.Media;
 import org.springframework.ai.openai.OpenAiChatModel;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Value;
@@ -47,8 +47,8 @@ public class MultimodalAIClient {
         // 复用自动配置的 OpenAiChatModel。不注册 OpenAiApi 或额外的 chatClientBuilder bean。
         this.textChatClient = ChatClient.builder(chatModel)
                 .defaultOptions(OpenAiChatOptions.builder()
-                        .withModel(textModel)
-                        .withTemperature(0.7)
+                        .model(textModel)
+                        .temperature(0.7)
                         .build())
                 .build();
     }
@@ -73,7 +73,7 @@ public class MultimodalAIClient {
         
         try {
             Media[] mediaArray = images.stream()
-                .map(img -> new Media(MimeTypeUtils.IMAGE_PNG, img))
+                .map(img -> Media.builder().mimeType(MimeTypeUtils.IMAGE_PNG).data(img).build())
                 .toArray(Media[]::new);
             
             logger.debug("Prepared {} media objects for AI analysis", mediaArray.length);
@@ -124,6 +124,29 @@ public class MultimodalAIClient {
             // 不透传上游错误信息
             throw new AIServiceException("文本模型调用失败", e);
         }
+    }
+
+    /**
+     * 流式纯文本聊天（用于 RAG SSE 输出）
+     *
+     * @param prompt 完整的提示词
+     * @return token 流
+     */
+    public reactor.core.publisher.Flux<String> streamChat(String prompt) {
+        if (prompt == null || prompt.trim().isEmpty()) {
+            throw new IllegalArgumentException("提示词不能为空");
+        }
+
+        logger.info("Sending streaming chat request to text model (prompt length: {})", prompt.length());
+
+        return textChatClient.prompt()
+                .user(prompt)
+                .stream()
+                .content()
+                .onErrorMap(e -> {
+                    logger.error("Failed to stream chat with text model: {}", e.getMessage(), e);
+                    return new AIServiceException("文本模型流式调用失败", e);
+                });
     }
     
     public String getModelName() {

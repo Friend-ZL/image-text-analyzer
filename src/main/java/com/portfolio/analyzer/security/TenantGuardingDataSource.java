@@ -13,7 +13,8 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Postgres 上拦截对 {@code document} / {@code chunk} 的 SQL。
+ * Postgres 上拦截对租户表（{@code document} / {@code chunk} / {@code ingestion_job} /
+ * {@code conversation} / {@code conversation_message}）的 SQL。
  * 没有 Spring 事务时直接失败：事务外的 {@code set_config(..., true)} 不会保留。
  * H2 原样返回连接，不模拟 RLS。
  */
@@ -21,7 +22,7 @@ public class TenantGuardingDataSource extends DelegatingDataSource {
 
     private static final Pattern TENANT_TABLE = Pattern.compile(
             "\\b(?:insert\\s+into|update|delete\\s+from|from|join)\\s+"
-                    + "(?:only\\s+)?(?:\"?public\"?\\s*\\.\\s*)?\"?(document|chunk)\"?\\b",
+                    + "(?:only\\s+)?(?:\"?public\"?\\s*\\.\\s*)?\"?(document|chunk|ingestion_job|conversation|conversation_message)\"?\\b",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
 
     private volatile Boolean postgres;
@@ -49,7 +50,7 @@ public class TenantGuardingDataSource extends DelegatingDataSource {
         }
         if (!TransactionSynchronizationManager.isActualTransactionActive()) {
             throw new IllegalStateException(
-                    "Access to tenant table document/chunk requires an active transaction "
+                    "Access to tenant table requires an active transaction "
                             + "so app.tenant_id can be set with set_config(..., true)");
         }
     }
