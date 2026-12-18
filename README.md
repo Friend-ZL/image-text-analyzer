@@ -229,7 +229,18 @@ docker compose ps
 | `JWT_CLIENT_ID` | `image-text-analyzer` | 额外读取 `resource_access.<client>.roles` |
 | `JWT_CLOCK_SKEW_SECONDS` | `60s` | 时钟偏差，纯数字按秒，负数拒绝启动 |
 
-启动时导入 realm `analyzer`，里面有客户端 `image-text-analyzer`。`KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true`，所以 iss 仍是宿主机地址，JWK 可以走服务名。
+启动时导入 realm `analyzer`，里面有客户端 `image-text-analyzer`（已配置 `audience`、`tenant_id`、`groups` mapper）以及两个仅限本地测试用的演示账号：`alice` / `alice123`（`tenant-a`，`group-a`）和 `bob` / `bob123`（`tenant-b`，`group-b`）。`KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true`，所以 iss 仍是宿主机地址，JWK 可以走服务名。
+
+本地测试获取 Token 示例：
+
+```bash
+curl -s -X POST "http://localhost:8180/realms/analyzer/protocol/openid-connect/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "grant_type=password" \
+  -d "client_id=image-text-analyzer" \
+  -d "username=alice" \
+  -d "password=alice123" | jq -r '.access_token'
+```
 
 在 IDE 里调试应用时只启动依赖，并把 `JWT_JWK_SET_URI` 改成 `http://localhost:8180/realms/analyzer/protocol/openid-connect/certs`：
 

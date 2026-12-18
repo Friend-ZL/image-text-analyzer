@@ -7,6 +7,7 @@ import com.portfolio.analyzer.security.TenantContext;
 import com.portfolio.analyzer.security.TenantPrincipal;
 import com.portfolio.analyzer.service.DocumentIngestionService;
 import com.portfolio.analyzer.service.RagQueryService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -64,7 +65,7 @@ public class RagController {
      * @return 查询响应（包含答案和来源，使用BE-1统一响应体）
      */
     @PostMapping("/query")
-    public ResponseEntity<ApiResponse<RagQueryResponse>> query(@RequestBody RagQueryRequest request) {
+    public ResponseEntity<ApiResponse<RagQueryResponse>> query(@Valid @RequestBody RagQueryRequest request) {
         // 在entry层解析TenantPrincipal一次
         TenantPrincipal principal = tenantContext.current();
         

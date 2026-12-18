@@ -122,18 +122,8 @@ class RagHttpIT extends AbstractPgVectorIT {
         if (token != null) {
             headers.setBearerAuth(token);
         }
-        // Spring's HttpURLConnection factory always streams the body. A 401 with
-        // WWW-Authenticate then throws "cannot retry due to server authentication,
-        // in streaming mode" before the status can be read. The JDK client does not.
-        RestTemplate http = new RestTemplate(new JdkClientHttpRequestFactory());
-        http.setErrorHandler(new DefaultResponseErrorHandler() {
-            @Override
-            public boolean hasError(ClientHttpResponse response) {
-                return false;
-            }
-        });
         String json = objectMapper.writeValueAsString(Map.of("question", question));
-        return http.postForEntity(restTemplate.getRootUri() + "/api/v1/rag/query",
+        return httpClient().postForEntity(restTemplate.getRootUri() + "/api/v1/rag/query",
                 new HttpEntity<>(json, headers), String.class);
     }
 
@@ -156,10 +146,27 @@ class RagHttpIT extends AbstractPgVectorIT {
         if (token != null) {
             headers.setBearerAuth(token);
         }
-        return restTemplate.postForEntity(
-                "/api/v1/rag/ingest",
+        return httpClient().postForEntity(
+                restTemplate.getRootUri() + "/api/v1/rag/ingest",
                 new HttpEntity<>(body, headers),
                 String.class
         );
+    }
+
+    private RestTemplate httpClient() {
+        // Spring's HttpURLConnection factory always streams the body. A 401 with
+        // WWW-Authenticate then throws "cannot retry due to server authentication,
+        // in streaming mode" before the status can be read. OkHttp3 defaults to a
+        // 10s read timeout, which cold PDFBox font scanning can exceed.
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory();
+        factory.setReadTimeout(java.time.Duration.ofSeconds(30));
+        RestTemplate http = new RestTemplate(factory);
+        http.setErrorHandler(new DefaultResponseErrorHandler() {
+            @Override
+            public boolean hasError(ClientHttpResponse response) {
+                return false;
+            }
+        });
+        return http;
     }
 }

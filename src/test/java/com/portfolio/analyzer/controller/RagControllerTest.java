@@ -152,4 +152,33 @@ class RagControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("E40001"));
     }
+
+    @Test
+    void testQuery_QuestionTooLong_ShouldReturn400() throws Exception {
+        String longQuestion = "a".repeat(2001);
+
+        mockMvc.perform(post("/api/v1/rag/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("X-Tenant-Id", "tenant-1")
+                        .content("{\"question\": \"" + longQuestion + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("E40001"));
+    }
+
+    @Test
+    void testIngestDocument_InvalidFileContent_ShouldReturn400() throws Exception {
+        TenantPrincipal principal = new TenantPrincipal("tenant-1", "user-1", Set.of(), Set.of());
+        when(tenantContext.current()).thenReturn(principal);
+        when(ingestionService.ingestDocument(any(TenantPrincipal.class), any(), anyString()))
+                .thenThrow(new com.portfolio.analyzer.exception.InvalidFileContentException("文件内容为空"));
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "empty.txt", "text/plain", "   ".getBytes()
+        );
+
+        mockMvc.perform(multipart("/api/v1/rag/ingest")
+                        .file(file))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("E40001"));
+    }
 }
