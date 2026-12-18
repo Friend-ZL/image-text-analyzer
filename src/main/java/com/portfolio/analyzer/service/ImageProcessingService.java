@@ -1,6 +1,8 @@
 package com.portfolio.analyzer.service;
 
+import com.portfolio.analyzer.exception.InvalidFileContentException;
 import com.portfolio.analyzer.exception.InvalidFileTypeException;
+import com.portfolio.analyzer.util.FileTypeDetector;
 import com.portfolio.analyzer.util.LogSanitizer;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -46,10 +48,14 @@ public class ImageProcessingService {
         
         try {
             byte[] imageBytes = file.getBytes();
+            String detectedType = FileTypeDetector.detectMimeType(imageBytes, file.getOriginalFilename());
+            if (!isImageFile(detectedType)) {
+                throw new InvalidFileTypeException("不支持的图片内容类型: " + LogSanitizer.sanitizeContentType(detectedType));
+            }
             return List.of(imageBytes);
         } catch (IOException e) {
             logger.error("Failed to read image file: {}", LogSanitizer.sanitizeFilename(file.getOriginalFilename(), file.getContentType()), e);
-            throw new RuntimeException("读取图片文件失败", e);
+            throw new InvalidFileContentException("读取图片文件失败", e);
         }
     }
     
@@ -66,28 +72,34 @@ public class ImageProcessingService {
         
         List<byte[]> images = new ArrayList<>();
         
-        try (PDDocument document = Loader.loadPDF(file.getBytes())) {
-            int pageCount = Math.min(document.getNumberOfPages(), maxPdfPages);
-            logger.info("PDF has {} pages, processing first {}", document.getNumberOfPages(), pageCount);
-            
-            PDFRenderer renderer = new PDFRenderer(document);
-            
-            for (int i = 0; i < pageCount; i++) {
-                BufferedImage image = renderer.renderImageWithDPI(i, pdfRenderDpi);
-                
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                ImageIO.write(image, "PNG", baos);
-                images.add(baos.toByteArray());
-                
-                logger.debug("Rendered page {} of {}", i + 1, pageCount);
+        try {
+            byte[] pdfBytes = file.getBytes();
+            String detectedType = FileTypeDetector.detectMimeType(pdfBytes, file.getOriginalFilename());
+            if (!isPdfFile(detectedType)) {
+                throw new InvalidFileTypeException("不是有效的PDF文件: " + LogSanitizer.sanitizeContentType(detectedType));
             }
-            
-            logger.info("Successfully processed {} pages from PDF", images.size());
-            return images;
-            
+            try (PDDocument document = Loader.loadPDF(pdfBytes)) {
+                int pageCount = Math.min(document.getNumberOfPages(), maxPdfPages);
+                logger.info("PDF has {} pages, processing first {}", document.getNumberOfPages(), pageCount);
+                
+                PDFRenderer renderer = new PDFRenderer(document);
+                
+                for (int i = 0; i < pageCount; i++) {
+                    BufferedImage image = renderer.renderImageWithDPI(i, pdfRenderDpi);
+                    
+                    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                    ImageIO.write(image, "PNG", baos);
+                    images.add(baos.toByteArray());
+                    
+                    logger.debug("Rendered page {} of {}", i + 1, pageCount);
+                }
+                
+                logger.info("Successfully processed {} pages from PDF", images.size());
+                return images;
+            }
         } catch (IOException e) {
             logger.error("Failed to process PDF file: {}", LogSanitizer.sanitizeFilename(file.getOriginalFilename(), file.getContentType()), e);
-            throw new RuntimeException("处理PDF文件失败: " + e.getMessage(), e);
+            throw new InvalidFileContentException("处理PDF文件失败", e);
         }
     }
     

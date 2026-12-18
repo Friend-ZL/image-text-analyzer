@@ -20,17 +20,49 @@ public class RagQueryResponse {
      */
     private boolean reranked;
 
+    /**
+     * 关联会话 ID（开启多轮对话时返回）
+     */
+    private String conversationId;
+
+    /**
+     * 若结合上下文或自适应检索改写了查询词，记录改写后的检索词
+     */
+    private String rewrittenQuery;
+
+    /**
+     * Agent 执行轨迹（便于展示多步检索、重排与自修正过程）
+     */
+    private List<AgentStep> steps;
+
     public RagQueryResponse(String answer, List<DocumentSource> sources, String model, long latencyMs) {
         this(answer, sources, model, latencyMs, false);
     }
 
     public RagQueryResponse(String answer, List<DocumentSource> sources, String model, long latencyMs, boolean reranked) {
+        this(answer, sources, model, latencyMs, reranked, null, null, List.of());
+    }
+
+    public RagQueryResponse(
+            String answer,
+            List<DocumentSource> sources,
+            String model,
+            long latencyMs,
+            boolean reranked,
+            String conversationId,
+            String rewrittenQuery,
+            List<AgentStep> steps) {
         this.answer = answer;
         this.sources = sources;
         this.model = model;
         this.latencyMs = latencyMs;
         this.reranked = reranked;
+        this.conversationId = conversationId;
+        this.rewrittenQuery = rewrittenQuery;
+        this.steps = steps == null ? List.of() : steps;
     }
+
+    public record AgentStep(String step, String detail, long durationMs) {}
     
     /**
      * 文档来源（白名单字段）

@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.ai.embedding.EmbeddingModel;
 
 import java.util.Arrays;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -39,24 +40,30 @@ public class ItStubsConfig {
         EmbeddingModel embeddingModel = mock(EmbeddingModel.class);
         assertThat(ragConfig.getEmbeddingDimensions()).isEqualTo(1024);
         assertThat(ragConfig.getEmbeddingModel()).isEqualTo("text-embedding-v4");
-        when(embeddingModel.embed(anyString())).thenAnswer(invocation -> {
-            String text = invocation.getArgument(0);
-            float[] embedding = new float[1024];
-            Arrays.fill(embedding, 1.0f);
-            int hash = text == null ? 0 : text.hashCode();
-            embedding[Math.floorMod(hash, 1024)] += 0.05f;
-            double norm = 0.0;
-            for (float value : embedding) {
-                norm += (double) value * value;
-            }
-            norm = Math.sqrt(norm);
-            for (int i = 0; i < embedding.length; i++) {
-                embedding[i] /= (float) norm;
-            }
-            return embedding;
+        when(embeddingModel.embed(anyString())).thenAnswer(invocation ->
+                computeStubEmbedding(invocation.getArgument(0)));
+        when(embeddingModel.embed(anyList())).thenAnswer(invocation -> {
+            List<String> texts = invocation.getArgument(0);
+            return texts.stream().map(ItStubsConfig::computeStubEmbedding).toList();
         });
         when(embeddingModel.dimensions()).thenReturn(1024);
         return embeddingModel;
+    }
+
+    private static float[] computeStubEmbedding(String text) {
+        float[] embedding = new float[1024];
+        Arrays.fill(embedding, 1.0f);
+        int hash = text == null ? 0 : text.hashCode();
+        embedding[Math.floorMod(hash, 1024)] += 0.05f;
+        double norm = 0.0;
+        for (float value : embedding) {
+            norm += (double) value * value;
+        }
+        norm = Math.sqrt(norm);
+        for (int i = 0; i < embedding.length; i++) {
+            embedding[i] /= (float) norm;
+        }
+        return embedding;
     }
 
     @Bean
@@ -66,6 +73,10 @@ public class ItStubsConfig {
         when(client.chat(anyString())).thenAnswer(invocation -> {
             CapturedChatPrompt.record(invocation.getArgument(0));
             return "stub answer 【数据块1】";
+        });
+        when(client.streamChat(anyString())).thenAnswer(invocation -> {
+            CapturedChatPrompt.record(invocation.getArgument(0));
+            return reactor.core.publisher.Flux.just("stub ", "answer ", "【数据块1】");
         });
         when(client.analyzeImages(anyList(), anyString()))
                 .thenReturn("stub ocr text long enough to stand in for a scanned page");

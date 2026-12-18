@@ -65,6 +65,26 @@ class UploadValidationIT extends AbstractPgVectorIT {
         assertThat(body.get("code").asText()).isEqualTo("E41301");
     }
 
+    @Test
+    void emptyTextFileIsRejectedWith400() throws Exception {
+        String token = TestJwtSupport.token("upload-user", "tenant-upload-empty", List.of());
+        ResponseEntity<String> response = postFile(token, "   \n\t ".getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                "blank.txt", MediaType.TEXT_PLAIN);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        JsonNode body = objectMapper.readTree(response.getBody());
+        assertThat(body.get("code").asText()).isEqualTo("E40001");
+    }
+
+    @Test
+    void invalidUtf8TextFileIsRejectedWith400() throws Exception {
+        byte[] invalidUtf8 = new byte[] {(byte) 0xFF, (byte) 0xFE, (byte) 0xFA, (byte) 0xFB};
+        String token = TestJwtSupport.token("upload-user", "tenant-upload-bad-utf8", List.of());
+        ResponseEntity<String> response = postFile(token, invalidUtf8, "bad-encoding.txt", MediaType.TEXT_PLAIN);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        JsonNode body = objectMapper.readTree(response.getBody());
+        assertThat(body.get("code").asText()).isEqualTo("E40001");
+    }
+
     private static byte[] blankPdf(int pages) throws Exception {
         try (PDDocument document = new PDDocument();
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {

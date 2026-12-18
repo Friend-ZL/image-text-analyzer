@@ -17,4 +17,12 @@ public class RagQueryRequest {
     
     @Size(max = 64, message = "会话ID长度不能超过64字符")
     private String conversationId;
+
+    private boolean adaptiveRetry = true;
+
+    public RagQueryRequest(String question, String conversationId) {
+        this.question = question;
+        this.conversationId = conversationId;
+        this.adaptiveRetry = true;
+    }
 }

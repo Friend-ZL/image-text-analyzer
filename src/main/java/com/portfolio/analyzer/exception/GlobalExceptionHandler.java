@@ -62,6 +62,15 @@ public class GlobalExceptionHandler {
         logger.error("Invalid file type: {}", ex.getMessage());
         return buildErrorResponse(ErrorCode.UNSUPPORTED_FILE_TYPE, ErrorCode.UNSUPPORTED_FILE_TYPE.getMessage());
     }
+
+    /**
+     * 处理文件内容无效（空文本、非 UTF-8 编码、损坏文档等）
+     */
+    @ExceptionHandler(InvalidFileContentException.class)
+    public ResponseEntity<ApiResponse<Void>> handleInvalidFileContent(InvalidFileContentException ex) {
+        logger.error("Invalid file content: {}", ex.getMessage());
+        return buildErrorResponse(ErrorCode.INVALID_PARAMETER, ErrorCode.INVALID_PARAMETER.getMessage());
+    }
     
     /**
      * 处理文件大小超限

@@ -155,4 +155,29 @@ class RagQueryServiceTest {
         
         assertThat(response.getSources()).hasSize(2);
     }
+
+    @Test
+    void testQueryWithContext_AdaptiveRetryRecoversEmptyHit() {
+        String question = "报销标准";
+        float[] queryEmbedding = new float[1024];
+
+        VectorStorePort.SearchResult hit = new VectorStorePort.SearchResult(
+                UUID.randomUUID(), "差旅住宿每日上限500元", 2, "text", 0.15,
+                "{\"file_name\": \"policy.pdf\", \"source\": \"hr\"}"
+        );
+
+        when(embeddingModel.embed(anyString())).thenReturn(queryEmbedding);
+        when(vectorStore.searchSimilar(any(TenantPrincipal.class), any(float[].class), anyInt(), anyDouble()))
+                .thenReturn(Collections.emptyList())
+                .thenReturn(List.of(hit));
+        when(aiClient.chat(contains("未命中结果"))).thenReturn("差旅住宿费用报销");
+        when(aiClient.chat(contains("【数据块 1】"))).thenReturn("每日上限500元 [数据块 1]");
+
+        RagQueryResponse response = ragQueryService.queryWithContext(testPrincipal, question, null, true);
+
+        assertThat(response.getSources()).hasSize(1);
+        assertThat(response.getRewrittenQuery()).isEqualTo("差旅住宿费用报销");
+        assertThat(response.getSteps()).extracting(RagQueryResponse.AgentStep::step)
+                .contains("vector_search", "adaptive_retry", "rerank", "generate");
+    }
 }

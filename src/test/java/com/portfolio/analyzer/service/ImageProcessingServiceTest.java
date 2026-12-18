@@ -111,4 +111,29 @@ class ImageProcessingServiceTest {
         assertFalse(service.isPdfFile("image/jpeg"));
         assertFalse(service.isPdfFile("text/plain"));
     }
+
+    @Test
+    void testProcessImage_SpoofedContentType_ShouldThrowInvalidFileType() {
+        MultipartFile file = new MockMultipartFile(
+            "file",
+            "fake.jpg",
+            "image/jpeg",
+            "not actually an image".getBytes()
+        );
+
+        assertThrows(InvalidFileTypeException.class, () -> service.processImage(file));
+    }
+
+    @Test
+    void testProcessPdf_SpoofedContentType_ShouldThrowInvalidFileType() {
+        byte[] zipHeader = new byte[] {0x50, 0x4B, 0x03, 0x04, 0x14, 0x00, 0x00, 0x00};
+        MultipartFile file = new MockMultipartFile(
+            "file",
+            "fake.pdf",
+            "application/pdf",
+            zipHeader
+        );
+
+        assertThrows(InvalidFileTypeException.class, () -> service.processPdf(file));
+    }
 }

@@ -59,8 +59,6 @@ public abstract class AbstractPgVectorIT {
         registry.add("spring.datasource.username", () -> APP_RW_USER);
         registry.add("spring.datasource.password", () -> APP_RW_PASSWORD);
         registry.add("spring.datasource.driver-class-name", () -> "org.postgresql.Driver");
-        registry.add("spring.jpa.properties.hibernate.dialect",
-                () -> "org.hibernate.dialect.PostgreSQLDialect");
         registry.add("spring.flyway.enabled", () -> "true");
         registry.add("spring.flyway.url", POSTGRES::getJdbcUrl);
         registry.add("spring.flyway.user", POSTGRES::getUsername);
@@ -124,7 +122,7 @@ public abstract class AbstractPgVectorIT {
     private void truncateAsOwner() {
         try (Connection connection = ownerJdbc().getDataSource().getConnection();
              Statement statement = connection.createStatement()) {
-            statement.execute("TRUNCATE TABLE chunk, document RESTART IDENTITY CASCADE");
+            statement.execute("TRUNCATE TABLE conversation_message, conversation, ingestion_job, chunk, document RESTART IDENTITY CASCADE");
         } catch (SQLException ex) {
             throw new IllegalStateException("owner truncate of tenant tables failed", ex);
         }
