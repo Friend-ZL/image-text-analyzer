@@ -122,7 +122,7 @@ docker compose ps
 - `app` (`:8080`)：Spring Boot 应用（`prod` profile，强制 OIDC JWT + `app_rw` + `FORCE RLS`）
 - `postgres` (`:5432`)：`pgvector/pgvector:0.8.6-pg16`
 - `redis` (`:6379`)：`redis:8.8.3-alpine`
-- `keycloak` (`:8180`)：`quay.io/keycloak/keycloak:26.8`（自动导入 `analyzer` realm，已配置 `audience` / `tenant_id` / `groups` mapper 及本地测试账号 `alice` / `alice123`、`bob` / `bob123`）
+- `keycloak` (`:8180`)：`quay.io/keycloak/keycloak:26.8`（自动导入 `analyzer` realm，已配置 `audience` / `tenant_id` / `groups` mapper 及本地测试账号 `alice`/`alice123`（`tenant-a`, `finance`）、`bob`/`bob123`（`tenant-a`, `eng`）、`carol`/`carol123`（`tenant-b`, `finance`））
 
 本地测试获取 Token 示例：
 

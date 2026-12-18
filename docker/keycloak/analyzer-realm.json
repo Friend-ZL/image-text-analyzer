@@ -79,10 +79,10 @@
   },
   "groups": [
     {
-      "name": "group-a"
+      "name": "finance"
     },
     {
-      "name": "group-b"
+      "name": "eng"
     }
   ],
   "users": [
@@ -91,7 +91,7 @@
       "enabled": true,
       "emailVerified": true,
       "firstName": "Alice",
-      "lastName": "TenantA",
+      "lastName": "Finance",
       "email": "alice@example.local",
       "attributes": {
         "tenant_id": [
@@ -109,7 +109,7 @@
         "user"
       ],
       "groups": [
-        "/group-a"
+        "/finance"
       ]
     },
     {
@@ -117,11 +117,11 @@
       "enabled": true,
       "emailVerified": true,
       "firstName": "Bob",
-      "lastName": "TenantB",
+      "lastName": "Eng",
       "email": "bob@example.local",
       "attributes": {
         "tenant_id": [
-          "tenant-b"
+          "tenant-a"
         ]
       },
       "credentials": [
@@ -135,7 +135,33 @@
         "user"
       ],
       "groups": [
-        "/group-b"
+        "/eng"
+      ]
+    },
+    {
+      "username": "carol",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "TenantB",
+      "email": "carol@example.local",
+      "attributes": {
+        "tenant_id": [
+          "tenant-b"
+        ]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "carol123",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "user"
+      ],
+      "groups": [
+        "/finance"
       ]
     }
   ]
